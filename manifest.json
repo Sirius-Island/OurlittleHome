@@ -1,0 +1,9 @@
+{
+  "name": "Sirius & 琳宝的小窝",
+  "short_name": "我们的家",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#16192e",
+  "theme_color": "#1d2240",
+  "description": "Sirius 与琳宝的专属秘密花园与聊天小窝"
+}

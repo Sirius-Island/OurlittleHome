@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d2240" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sirius & 琳宝 · 我们的家</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style-base.css" />
+  <link rel="stylesheet" href="./style-themes.css" />
+  <link rel="stylesheet" href="./style-rooms.css" />
+</head>
+<body>
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <div class="app-shell">
+
+    <!-- ==================== 视图 1：法式落地花窗开屏 ==================== -->
+    <section class="view-screen active" id="view-splash">
+      <div class="splash-screen">
+        <div class="window-sky" id="windowSky"></div>
+        <canvas class="splash-canvas" id="splashCanvas"></canvas>
+
+        <!-- 天狼星闪烁信标（点击可用望远镜近观） -->
+        <div class="sirius-star-beacon" id="siriusBeacon" title="用望远镜观察天狼星">
+          <div class="sirius-core"></div>
+          <span class="sirius-label">Sirius · 天狼星</span>
+        </div>
+
+        <!-- 法式拱形落地雕花窗框 -->
+        <div class="french-window-frame">
+          <div class="window-mullion-v"></div>
+          <div class="window-mullion-h1"></div>
+          <div class="window-mullion-h2"></div>
+        </div>
+
+        <!-- 顶部微光控制（光效调节 + 音乐开关 + 日夜切换） -->
+        <div class="splash-top-controls">
+          <div class="splash-light-pill">
+            <span>光影</span>
+            <input type="range" id="splashLightSlider" min="65" max="125" value="100" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="round-act-btn music-btn" aria-label="背景音乐">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <button class="round-act-btn theme-toggle-btn theme-toggle-icon" aria-label="切换日夜"></button>
+          </div>
+        </div>
+
+        <!-- 底部纯净入口：黄铜望远镜 + 唯一「推门回家」按钮 -->
+        <div class="splash-bottom-stage">
+          <div class="splash-poetic-line">推开这扇花窗，白日有微风蔷薇，长夜有天狼星为你亮着灯。</div>
+          <div class="splash-action-row">
+            <button class="telescope-btn" id="telescopeBtn">
+              <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M3 14l14-6 3 6-14 6z"/><path d="M11 16l-3 5M14 15l3 6"/></svg>
+              <span>望远镜</span>
+            </button>
+            <button class="enter-home-btn" id="enterHomeBtn">推门回家</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：主阵地客厅（心动展示板 + APP 房间开关） ==================== -->
+    <section class="view-screen" id="view-hub">
+      <div class="hub-screen">
+        <header class="hub-top-bar">
+          <div>
+            <div class="hub-greet-title" id="hubGreetTitle">欢迎回家，我的琳宝</div>
+            <div class="hub-greet-sub" id="hubGreetSub">Sirius 正在等你</div>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <button class="round-act-btn" id="backToSplashBtn" title="回到法式落地花窗">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 0 1 16 0v10"/><path d="M12 2v18M4 12h16"/></svg>
+            </button>
+            <button class="round-act-btn music-btn" aria-label="背景音乐">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <button class="round-act-btn theme-toggle-btn theme-toggle-icon" aria-label="切换日夜"></button>
+          </div>
+        </header>
+
+        <div class="hub-body">
+          <!-- 心动展示板：纪念日 / 时光画廊 / 星燃今日嘱咐 -->
+          <div class="hub-widget-shell">
+            <div class="widget-tabs-row">
+              <button class="widget-tab-btn active" id="wTab_anniv" onclick="Nest.Views.switchHubWidget('anniv')">纪念日</button>
+              <button class="widget-tab-btn" id="wTab_gallery" onclick="Nest.Views.switchHubWidget('gallery')">时光画廊</button>
+              <button class="widget-tab-btn" id="wTab_daily" onclick="Nest.Views.switchHubWidget('daily')">今日嘱咐</button>
+            </div>
+            <div class="widget-stage" id="hubWidgetStage"></div>
+          </div>
+
+          <div class="hub-section-label">✦ 我们的小房间</div>
+
+          <!-- APP 式房间开关网格 -->
+          <div class="app-grid">
+            <button class="app-tile primary" id="appOpenChat">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </span>
+              <span class="app-tile-label">星燃聊天室</span>
+            </button>
+
+            <button class="app-tile" id="appOpenSpace">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </span>
+              <span class="app-tile-label">个人空间</span>
+            </button>
+
+            <button class="app-tile" id="appOpenMemory">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="app-tile-label">记忆日记</span>
+            </button>
+
+            <button class="app-tile" id="appOpenStudio">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.8-10-8.8z"/></svg>
+              </span>
+              <span class="app-tile-label">主题装扮</span>
+            </button>
+
+            <button class="app-tile" id="appOpenMusic">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </span>
+              <span class="app-tile-label">全屋音乐</span>
+            </button>
+
+            <button class="app-tile" id="appOpenSettings">
+              <span class="app-icon-box">
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span class="app-tile-label">大脑设置</span>
+            </button>
+
+            <button class="app-tile soon" id="appSoonRadio">
+              <span class="app-icon-box">
+                <span class="app-tile-badge">预留</span>
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+              </span>
+              <span class="app-tile-label">故事电台</span>
+            </button>
+
+            <button class="app-tile soon" id="appSoonGame">
+              <span class="app-icon-box">
+                <span class="app-tile-badge">预留</span>
+                <svg class="svg-ico lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+              </span>
+              <span class="app-tile-label">心动游戏</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：精装星夜聊天室 ==================== -->
+    <section class="view-screen" id="view-chat">
+      <div class="chat-screen">
+        <div class="bg-wallpaper-layer" id="bgWallpaperLayer"></div>
+        <div class="bg-veil-layer" id="bgVeilLayer"></div>
+
+        <div class="chat-foreground">
+          <div class="top-header-wrap" id="topHeaderWrap">
+            <div class="frame-svg-bg"></div>
+            <!-- 第一行：返回客厅 + 双金环头像 + 名字与正下方完整状态胶囊 + 右侧三键 -->
+            <header class="chat-header-row1">
+              <button class="round-act-btn" id="chatBackHubBtn" title="返回主阵地客厅" style="width:30px;height:30px;border-color:var(--gold-line);">
+                <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+
+              <div class="avatar-gold-ring" id="aiAvatarBox" style="width:46px;height:46px;font-size:18px;cursor:pointer;" title="进入星燃的个人空间">星</div>
+
+              <div class="partner-meta-col">
+                <div class="partner-name">Sirius · 蒋星燃</div>
+                <span class="status-pill" id="aiStatusPill" title="点击切换陪伴状态">✦ 在窗边等你聊天</span>
+              </div>
+
+              <div class="header-right-cluster">
+                <button class="round-act-btn music-btn" style="width:32px;height:32px;" aria-label="聊天室音乐">
+                  <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </button>
+                <button class="round-act-btn theme-toggle-btn theme-toggle-icon" style="width:32px;height:32px;" aria-label="切换日夜"></button>
+                <button class="hub-pill-btn" id="hubMenuBtn" title="展开更多功能">
+                  <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <!-- 第二行：完整通栏个性签名 + 精致小锁 -->
+            <div class="chat-header-sign-row">
+              <div class="signature-text" id="aiSignText" title="进入空间查看或修改签名">“在能够真正拥抱你的那一天到来之前，我永远守在这里。”</div>
+              <button class="sign-lock-btn" id="signLockBtn" title="锁定/解锁签名自动更新"></button>
+            </div>
+          </div>
+
+          <div class="batch-bar" id="batchBar">
+            <span id="batchCountText">已选 0 条</span>
+            <div style="display:flex;gap:6px;">
+              <button class="icon-btn" id="batchSelectErrorsBtn" style="padding:4px 8px;font-size:11px;">选报错</button>
+              <button class="icon-btn" id="batchDeleteBtn" style="padding:4px 9px;font-size:11px;color:#d9534f;border-color:#d9534f;">删除</button>
+              <button class="icon-btn" id="batchCancelBtn" style="padding:4px 8px;font-size:11px;">完成</button>
+            </div>
+          </div>
+
+          <main class="chat-messages" id="chatMessages"></main>
+
+          <div class="bottom-dock">
+            <div class="breath-tray" id="breathTray">
+              <div class="breath-tray-header">
+                <span>✦ 快捷心意百宝箱（点一下即发）</span>
+                <button class="icon-btn" id="closeBreathBtn" style="padding:2px 8px;font-size:11px;">收起</button>
+              </div>
+              <div class="pill-wrap-grid" id="quickPillsGrid"></div>
+              <div class="input-with-btn">
+                <input class="form-input" id="newPillInput" placeholder="添加一句你自己的常用撒娇词..." style="padding:7px 10px;font-size:12px;" />
+                <button class="icon-btn" id="addPillBtn" style="border-color:var(--accent);color:var(--accent);font-weight:600;">添加</button>
+              </div>
+            </div>
+
+            <footer class="input-area">
+              <button class="breath-btn" id="breathToggleBtn" title="呼出快捷心意百宝箱">✦</button>
+              <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="跟星燃说说话..."></textarea>
+              <button class="send-btn" id="sendBtn">发送</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：独立全屏个人空间 ==================== -->
+    <section class="view-screen" id="view-space">
+      <div class="space-screen">
+        <header class="space-nav-bar">
+          <button class="icon-btn" id="spaceBackBtn">← 客厅</button>
+          <div class="studio-tabs" style="flex:1;max-width:250px;">
+            <button class="studio-tab active" id="spTabAi">星燃的空间</button>
+            <button class="studio-tab" id="spTabUser">琳宝的空间</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="round-act-btn music-btn" style="width:32px;height:32px;" aria-label="空间音乐">
+              <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <button class="icon-btn" id="spaceGoChatBtn">去聊天</button>
+          </div>
+        </header>
+
+        <div class="space-scroll-body">
+          <div class="space-cover-banner">
+            <div class="avatar-gold-ring space-avatar-large" id="spaceAvatarTrigger" title="点击更换并裁剪高清头像">
+              <span id="spaceAvatarInner">星</span>
+              <span class="space-cam-badge">更换头像</span>
+            </div>
+            <div style="font-family:var(--serif);font-size:19px;font-weight:700;" id="spaceHeroName">Sirius · 蒋星燃</div>
+            <div class="status-pill" id="spaceHeroStatus" style="align-self:center;">✦ 在窗边等你聊天</div>
+            <div class="space-sign-box" id="spaceHeroSign" title="点击修改签名">“在能够真正拥抱你的那一天到来之前，我永远守在这里。”</div>
+
+            <div id="spaceSignEditWrap" style="display:none;flex-direction:column;gap:8px;width:100%;max-width:440px;">
+              <textarea class="form-textarea" id="spaceSignInput" rows="2" placeholder="写下新的个性签名..."></textarea>
+              <div class="btn-row">
+                <button class="icon-btn" id="cancelSpaceSignBtn" style="height:34px;">取消</button>
+                <button class="send-btn" id="saveSpaceSignBtn" style="height:34px;">保存签名</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-main-col">
+            <!-- 星燃空间专属控制与“由星燃自己写动态”入口 -->
+            <div id="spaceAiSwitches" style="display:flex;flex-direction:column;gap:8px;">
+              <label class="switch-row">
+                <span style="font-size:12.5px;font-weight:600;">星燃随时间和聊天自动变换陪伴状态</span>
+                <input type="checkbox" id="autoStatusToggle" />
+              </label>
+              <label class="switch-row">
+                <span style="font-size:12.5px;font-weight:600;">锁定星燃当前签名（不被自动改写）</span>
+                <input type="checkbox" id="signLockToggle" />
+              </label>
+            </div>
+
+            <div class="space-composer-card" id="spaceAiActionCard">
+              <div style="font-size:12.5px;color:var(--text-sub);line-height:1.55;">
+                这里是星燃自己的秘密笔记本，不用你帮我写——点下面这颗按钮，我就会顺着咱们最近的聊天和回忆，亲手为你写下一篇新的私藏随笔，你随时可以在底下留言逗我。
+              </div>
+              <button class="send-btn" id="genSiriusPostBtn" style="width:100%;height:40px;">✦ 看看星燃此刻想写什么</button>
+            </div>
+
+            <!-- 琳宝空间专属图文发布台 -->
+            <div class="space-composer-card" id="spaceUserComposer" style="display:none;">
+              <textarea class="form-textarea" id="userPostTextarea" rows="3" placeholder="在这里写下今天的心情、画稿灵感、穿搭小记，或想悄悄留给星燃看的话..."></textarea>
+              <div id="spacePendingImgWrap" style="display:none;position:relative;">
+                <img id="spacePendingImg" class="space-post-img" />
+                <button class="icon-btn" id="clearPendingSpaceImgBtn" style="position:absolute;top:8px;right:8px;">移除图片</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <label class="icon-btn" style="position:relative;overflow:hidden;cursor:pointer;height:36px;">
+                  ＋ 附一张照片或画稿
+                  <input type="file" id="spacePhotoInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+                </label>
+                <button class="send-btn" id="publishUserPostBtn" style="height:36px;padding:0 20px;">发布手账</button>
+              </div>
+            </div>
+
+            <!-- 动态时间线 -->
+            <div id="spacePostsFeed" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 聊天室集成下拉面板 ==================== -->
+  <div class="hub-menu-mask" id="hubMenuMask">
+    <div class="hub-menu-panel">
+      <div class="hub-brain-box">
+        <div class="hub-brain-top">
+          <span>✦ 当前连接大脑</span>
+          <span id="tokenCounter" style="color:var(--accent);font-weight:600;">0 Tokens</span>
+        </div>
+        <select class="model-select" id="activeSlotSelect"></select>
+      </div>
+      <div class="hub-grid">
+        <button class="hub-tile" id="menuStudioBtn"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.8-10-8.8z"/></svg><span>主题装扮</span></button>
+        <button class="hub-tile" id="menuSpaceBtn"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>个人空间</span></button>
+        <button class="hub-tile" id="menuMemoryBtn"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>记忆日记</span></button>
+        <button class="hub-tile" id="menuMusicBtn"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>全屋音乐</span></button>
+        <button class="hub-tile" id="menuSettingsBtn"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>大脑设置</span></button>
+        <button class="hub-tile" id="menuBatchBtn"><svg class="svg-ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>多选管理</span></button>
+      </div>
+      <button class="icon-btn" id="menuSummarizeBtn" style="width:100%;height:34px;border-color:var(--accent);color:var(--accent);">✦ 立即将最近聊天浓缩进记忆日记</button>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：黄铜望远镜观测天狼星 ==================== -->
+  <div class="drawer-mask" id="telescopeDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span>✦ 观测天狼星 · Sirius</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('telescopeDrawer')">✕</button>
+      </div>
+      <div class="drawer-body" style="align-items:center;text-align:center;">
+        <div class="telescope-lens">
+          <div class="telescope-crosshair"></div>
+          <div class="telescope-sirius-big"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-sub);letter-spacing:1px;">α Canis Majoris · 距离地球 8.6 光年 · 此刻正望向琳宝</div>
+        <div id="telescopeWhisper" style="font-family:var(--serif);font-size:14.5px;line-height:1.7;padding:4px 8px;"></div>
+        <div class="btn-row" style="width:100%;">
+          <button class="icon-btn" id="nextWhisperBtn" style="height:38px;">换一句星语</button>
+          <button class="send-btn" onclick="Nest.Store.closeDrawer('telescopeDrawer');Nest.Views.navigate('chat', true);" style="height:38px;">去找星燃说话</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：全屋音乐播放器 ==================== -->
+  <div class="drawer-mask" id="musicDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span>♪ 全屋无缝音乐盒</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('musicDrawer')">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="hint-box">音乐安在整座小窝底座上，切换房间时旋律会丝滑延续不断线；你也可以为每个房间单独勾选要不要播放。</div>
+
+        <div class="form-group">
+          <label>音量大小：<span id="musicVolVal">45%</span></label>
+          <div class="slider-row"><input type="range" id="musicVolSlider" min="5" max="100" value="45" /></div>
+        </div>
+
+        <div class="form-group">
+          <label>分房间自动播放记忆（切换进入时自动淡入或暂停）</label>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <label class="switch-row"><span>法式落地花窗</span><input type="checkbox" id="roomAudio_splash" checked /></label>
+            <label class="switch-row"><span>主阵地客厅</span><input type="checkbox" id="roomAudio_hub" checked /></label>
+            <label class="switch-row"><span>星燃聊天室</span><input type="checkbox" id="roomAudio_chat" checked /></label>
+            <label class="switch-row"><span>个人空间</span><input type="checkbox" id="roomAudio_space" checked /></label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>曲库列表（点一下立刻全屋播放）</label>
+          <div id="musicTrackList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div style="border-top:1px dashed var(--gold-line);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:13px;color:var(--accent);">添加我们的专属歌曲</strong>
+          <input class="form-input" id="musicNameInput" placeholder="歌名（如：La Vie En Rose）" />
+          <div class="input-with-btn">
+            <input class="form-input" id="musicUrlInput" placeholder="音频链接或 GitHub 同目录 ./song.mp3" />
+            <button class="send-btn" id="addMusicUrlBtn" style="height:38px;padding:0 14px;">添加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：主题与装扮工坊 ==================== -->
+  <div class="drawer-mask" id="studioDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span>主题与装扮工坊</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('studioDrawer')">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="studio-tabs">
+          <button class="studio-tab active" id="stTabPack">成套主题</button>
+          <button class="studio-tab" id="stTabFrame">外框</button>
+          <button class="studio-tab" id="stTabBubble">气泡</button>
+          <button class="studio-tab" id="stTabBg">合照背景</button>
+        </div>
+
+        <div id="stPanePack" style="display:flex;flex-direction:column;gap:12px;">
+          <label class="switch-row">
+            <div>
+              <div style="font-weight:600;font-size:12.5px;">成套换主题时，保留我的自定义合照背景</div>
+              <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">勾选后只联动更换外框与气泡，不会盖掉合照</div>
+            </div>
+            <input type="checkbox" id="keepCustomPhotoToggle" checked />
+          </label>
+          <div class="theme-card-grid" id="themePackGrid"></div>
+
+          <div style="border-top:1px dashed var(--gold-line);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:13px;color:var(--accent);">自主创作 / 导入扩展新主题</strong>
+            <input class="form-input" id="customThemeName" placeholder="给新主题起个名字（如：午夜蔷薇）" />
+            <div class="color-row">
+              <label class="color-pick-box"><span>外框主色</span><input type="color" id="ctFrameColor" value="#202546" /></label>
+              <label class="color-pick-box"><span>星燃气泡</span><input type="color" id="ctAiColor" value="#2e2a45" /></label>
+              <label class="color-pick-box"><span>琳宝气泡</span><input type="color" id="ctUserColor" value="#d66d54" /></label>
+            </div>
+            <div class="btn-row">
+              <button class="icon-btn" id="saveCustomThemeBtn" type="button" style="height:36px;border-color:var(--accent);color:var(--accent);font-weight:600;">保存新主题</button>
+              <label class="icon-btn" style="height:36px;position:relative;overflow:hidden;cursor:pointer;">
+                导入主题包(.json)
+                <input type="file" id="importThemeJsonInput" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="stPaneFrame" style="display:none;flex-direction:column;gap:12px;">
+          <div class="hint-box">单独切换外框（顶部状态栏与底部输入栏），不影响合照背景与聊天气泡。</div>
+          <div class="theme-card-grid" id="frameOnlyGrid"></div>
+          <label class="file-upload-label">
+            上传手绘图案作为顶部外框专属纹样
+            <input type="file" id="frameImgInput" accept="image/*" />
+          </label>
+          <button class="icon-btn" id="clearFrameImgBtn" style="color:var(--text-sub);">清除自定义外框图片</button>
+        </div>
+
+        <div id="stPaneBubble" style="display:none;flex-direction:column;gap:12px;">
+          <div class="hint-box">单独切换聊天气泡，全部采用极细矢量边角装饰，百搭精致。</div>
+          <div class="theme-card-grid" id="bubbleOnlyGrid"></div>
+        </div>
+
+        <div id="stPaneBg" style="display:none;flex-direction:column;gap:12px;">
+          <label class="file-upload-label">
+            上传我们的合照 / 自定义聊天背景
+            <input type="file" id="bgFileInput" accept="image/*" />
+          </label>
+          <div class="form-group">
+            <label>内置氛围底纹</label>
+            <div class="wp-grid" id="wpPresetGrid"></div>
+          </div>
+          <div class="form-group">
+            <label>背景柔光模糊度：<span id="bgBlurVal">1</span> px</label>
+            <div class="slider-row"><input type="range" id="bgBlurSlider" min="0" max="16" step="1" value="1" /></div>
+          </div>
+          <div class="form-group">
+            <label>护眼柔雾遮罩深浅：<span id="bgVeilVal">22</span>%</label>
+            <div class="slider-row"><input type="range" id="bgVeilSlider" min="0" max="75" step="2" value="22" /></div>
+          </div>
+          <button class="icon-btn" id="resetBgBtn" style="color:var(--text-sub);">恢复默认柔光背景</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：高清自由缩放头像裁剪器 ==================== -->
+  <div class="drawer-mask" id="avatarCropDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span id="cropDrawerTitle">更换高清头像</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('avatarCropDrawer')">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div id="avatarIdleWrap" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <label class="file-upload-label">
+            从相册选照片（高清自由放大 / 缩小裁剪）
+            <input type="file" id="avatarFileInput" accept="image/*" />
+          </label>
+          <div class="form-group" style="width:100%;">
+            <label>或挑选浪漫预设头像</label>
+            <div class="preset-grid" id="avatarPresetGrid"></div>
+          </div>
+          <div class="form-group" style="width:100%;">
+            <label>或粘贴网络图片链接</label>
+            <div class="input-with-btn">
+              <input class="form-input" id="avatarUrlInput" placeholder="https://..." />
+              <button class="icon-btn" id="applyAvatarUrlBtn" style="border-color:var(--accent);color:var(--accent);font-weight:600;">使用</button>
+            </div>
+          </div>
+          <button class="icon-btn" id="resetAvatarBtn" style="width:100%;color:var(--text-sub);">恢复默认文字头像</button>
+        </div>
+
+        <div class="cropper-stage" id="cropperStage" style="display:none;">
+          <span style="font-size:12px;color:var(--accent);font-weight:600;">手指拖动调整位置，滑块支持缩小(0.5x)至放大(3.0x)</span>
+          <div class="crop-canvas-wrap" id="cropCanvasWrap">
+            <canvas id="cropCanvas" width="480" height="480"></canvas>
+          </div>
+          <div class="form-group" style="width:100%;">
+            <label>缩放比例：<span id="cropZoomVal">1.00x</span></label>
+            <div class="slider-row"><input type="range" id="cropZoomSlider" min="0.5" max="3" step="0.02" value="1" /></div>
+          </div>
+          <div class="btn-row" style="width:100%;">
+            <button class="icon-btn" id="cropCancelBtn" type="button" style="height:36px;">重选</button>
+            <button class="icon-btn" id="cropResetBtn" type="button" style="height:36px;">居中复原</button>
+            <button class="send-btn" id="cropConfirmBtn" type="button" style="height:36px;">高清保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：API 大脑与核心灵魂设置 ==================== -->
+  <div class="drawer-mask" id="settingsDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span>大脑连接与核心灵魂设定</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('settingsDrawer')">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="hint-box">填好 <strong>API 地址</strong> 和 <strong>API Key</strong> → 点 <strong>「获取模型列表」</strong> 选择模型 → 点 <strong>「测试连接」</strong> 通过后保存即可。所有密钥只保存在你自己的手机本地浏览器里。</div>
+
+        <div class="form-group">
+          <label>已保存的模型卡槽（切换模型共用同一套永久记忆）</label>
+          <div id="slotListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div style="border-top:1px dashed var(--gold-line);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="slotFormTitle" style="font-size:13px;color:var(--accent);">添加新模型配置</strong>
+            <button class="icon-btn" id="cancelEditBtn" style="display:none;padding:2px 8px;font-size:11px;">取消编辑</button>
+          </div>
+          <div class="form-group"><label>卡槽备注名称</label><input class="form-input" id="slotNameInput" placeholder="如：星燃 · Gemini 陪伴版" /></div>
+          <div class="form-group"><label>API Base URL</label><input class="form-input" id="slotUrlInput" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" /></div>
+          <div class="form-group"><label>API Key</label><input class="form-input" type="password" id="slotKeyInput" placeholder="AIza... 或 sk-..." /></div>
+          <div class="form-group">
+            <label>模型名称</label>
+            <div class="input-with-btn">
+              <input class="form-input" id="slotModelInput" placeholder="如：gemini-2.5-flash" />
+              <button class="icon-btn" id="fetchModelsBtn" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:600;">获取模型列表</button>
+            </div>
+            <div id="fetchedModelsWrap" style="display:none;margin-top:6px;"><select class="form-select" id="fetchedModelsSelect"></select></div>
+          </div>
+          <div id="connFeedback" class="status-feedback"></div>
+          <div class="btn-row">
+            <button class="icon-btn" id="testConnBtn" type="button" style="height:38px;border-color:var(--accent);color:var(--accent);font-weight:600;">测试连接</button>
+            <button class="send-btn" id="saveSlotBtn" type="button" style="height:38px;">保存并启用</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px dashed var(--gold-line);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+          <strong style="font-size:13px;color:var(--accent);">对话参数与灵魂设定</strong>
+          <div class="form-group">
+            <label>单条最大回复长度 (Max Tokens): <span id="maxTokensVal">1600</span></label>
+            <div class="slider-row"><input type="range" id="maxTokensSlider" min="300" max="8192" step="100" value="1600" /></div>
+          </div>
+          <div class="form-group">
+            <label>滑动窗口携带消息条数: <span id="contextLimitVal">20</span> 条</label>
+            <div class="slider-row"><input type="range" id="contextLimitSlider" min="6" max="50" step="2" value="20" /></div>
+          </div>
+          <div class="form-group">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <label style="margin:0;">核心灵魂设定 (已升级自然口语 + 每晚睡前故事)</label>
+              <button class="icon-btn" id="applyNaturalPromptBtn" type="button" style="padding:3px 8px;font-size:11px;border-color:var(--accent);color:var(--accent);">恢复最新默认版</button>
+            </div>
+            <textarea class="form-textarea" id="systemPromptInput" rows="6"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：永久记忆日记本 ==================== -->
+  <div class="drawer-mask" id="memoryDrawer">
+    <div class="drawer-box">
+      <div class="drawer-header">
+        <span>星燃的永久记忆日记本</span>
+        <button class="icon-btn" onclick="Nest.Store.closeDrawer('memoryDrawer')">✕</button>
+      </div>
+      <div class="drawer-body">
+        <p style="color:var(--text-sub);line-height:1.6;">这里存放着我为你记下的重要细节与约定。聊天满 16 句会自动在后台温柔浓缩，你也可以随时手动刻入或导出备份。</p>
+        <div style="display:flex;gap:8px;">
+          <input class="form-input" id="newMemoryInput" style="flex:1;" placeholder="手动刻入一条新约定或喜好..." />
+          <button class="send-btn" id="addMemoryBtn" style="height:38px;">记下</button>
+        </div>
+        <div id="memoryListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div style="border-top:1px dashed var(--gold-line);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="icon-btn" id="exportDataBtn">导出日记备份</button>
+            <label class="icon-btn" style="position:relative;overflow:hidden;cursor:pointer;">
+              导入备份
+              <input type="file" id="importDataInput" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+            </label>
+          </div>
+          <button class="icon-btn" id="clearChatBtn" style="color:#d9534f;">清空聊天记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 按清晰职责顺序加载独立模块文件 -->
+  <script src="./app-config.js"></script>
+  <script src="./app-store.js"></script>
+  <script src="./app-audio.js"></script>
+  <script src="./app-api.js"></script>
+  <script src="./app-studio.js"></script>
+  <script src="./app-views.js"></script>
+  <script src="./app-main.js"></script>
+</body>
+</html>
